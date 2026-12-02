@@ -20,9 +20,13 @@
   -----------------------------------------------
 # Окружение
 Python 3.11
+
 Conda
+
 Jupyter Notebook
+
 Docker
+
 Docker Compose
 
 
