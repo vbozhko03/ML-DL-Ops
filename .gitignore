@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Data
+data/
+
+# Model artifacts
+*.pkl
+artifacts/
+
+# MLflow
+mlflow.db
+mlflow.db-*
+mlruns/
+mlartifacts/
+
+# Tests
+.pytest_cache/
+.coverage
