@@ -21,7 +21,7 @@ venv/
 data/
 
 # Model artifacts
-*.pkl
+
 artifacts/
 
 # MLflow
