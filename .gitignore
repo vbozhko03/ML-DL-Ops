@@ -33,3 +33,5 @@ mlartifacts/
 # Tests
 .pytest_cache/
 .coverage
+
+catboost_info/
