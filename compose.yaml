@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  train:
+    build: .
+    volumes:
+      # Подключаем текущую папку к /app, чтобы сохранить model.pkl 
+      - .:/app
+    environment:
+      # Берем ключи из локальной системы 
+      - ACCESS_KEY=${ACCESS_KEY}
+      - KEY_ID=${KEY_ID}
+      - S3_BUCKET=${S3_BUCKET}
+      - S3_KEY=${S3_KEY}
