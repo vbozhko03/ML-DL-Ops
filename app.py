@@ -2,26 +2,14 @@ import os
 import pickle
 from pathlib import Path
 from typing import Optional
+
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import pandas as pd
 
-app = FastAPI(title="ML-DL-Ops API")
+MODEL_PATH_DEFAULT = Path(os.getenv("MODEL_PATH", "model.pkl"))
 
-# Путь к модели 
-MODEL_PATH = Path(os.getenv("MODEL_PATH", "model.pkl"))
-pipeline = None
 
-@app.on_event("startup")
-def load_model():
-    global pipeline
-    if not MODEL_PATH.exists():
-        raise RuntimeError(f"Модель не найдена по пути {MODEL_PATH.absolute()}")
-    with open(MODEL_PATH, "rb") as f:
-        pipeline = pickle.load(f)
-    print(f"Модель успешно загружена из {MODEL_PATH}")
-
-#выходные данные
 class ListingFeatures(BaseModel):
     latitude: float
     longitude: float
@@ -34,20 +22,40 @@ class ListingFeatures(BaseModel):
     property_type: str
     room_type: str
 
-@app.post("/predict")
-def predict(features: ListingFeatures):
-    if pipeline is None:
-        raise HTTPException(status_code=503, detail="Модель еще не загружена")
-    
-    #  JSON в DataFrame 
-    input_data = pd.DataFrame([features.model_dump()])
-    
-    try:
-        prediction = pipeline.predict(input_data)[0]
-        return {"predicted_price": round(float(prediction), 2)}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/health")
-def health_check():
-    return {"status": "ok", "model_loaded": pipeline is not None}
+def load_pipeline(path: Path) -> object:
+    if not path.exists():
+        raise RuntimeError(f"Модель не найдена по пути {path.absolute()}")
+    with open(path, "rb") as f:
+        return pickle.load(f)
+
+
+def create_app(model_path: Path | None = None) -> FastAPI:
+    app = FastAPI(title="ML-DL-Ops API")
+    resolved_path = Path(model_path) if model_path is not None else MODEL_PATH_DEFAULT
+    state = {"pipeline": None}
+
+    def get_pipeline():
+        if state["pipeline"] is None:
+            state["pipeline"] = load_pipeline(resolved_path)
+        return state["pipeline"]
+
+    @app.get("/health")
+    def health_check():
+        return {"status": "ok", "model_loaded": state["pipeline"] is not None}
+
+    @app.post("/predict")
+    def predict(features: ListingFeatures):
+        pipeline = get_pipeline()
+        input_data = pd.DataFrame([features.model_dump()])
+        try:
+            prediction = pipeline.predict(input_data)[0]
+            return {"predicted_price": round(float(prediction), 2)}
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=str(e))
+
+    return app
+
+
+
+app = create_app()
