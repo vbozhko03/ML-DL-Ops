@@ -4,3 +4,5 @@ scikit-learn==1.6.1
 numpy
 mlflow
 python-dotenv
+streamlit
+plotly
