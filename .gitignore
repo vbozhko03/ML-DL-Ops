@@ -21,7 +21,7 @@ venv/
 data/
 
 # Model artifacts
-
+model.pkl
 artifacts/
 
 # MLflow
@@ -35,3 +35,11 @@ mlartifacts/
 .coverage
 
 catboost_info/
+
+# MLflow
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Env
+.env
