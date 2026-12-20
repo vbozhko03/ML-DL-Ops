@@ -43,3 +43,18 @@ Docker Compose
 ```bash
 pip install boto3 pandas
 %pip install boto3 pandas
+
+
+
+
+## Streamlit: анализ предсказаний
+
+Приложение `streamlit_app.py` показывает распределение предсказаний на базовой (июнь)
+и новой (сентябрь) выборках, статистики (число объектов, среднее, медиана, стд. отклонение),
+сравнение распределений и среднее по типу жилья.
+
+Готовые CSV лежат в `predictions/` (`baseline.csv`, `new.csv`).
+Пересоздать их из S3 (нужен `.env` и `model.pkl`):
+
+```bash
+python make_predictions.py
